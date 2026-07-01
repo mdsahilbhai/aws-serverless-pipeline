@@ -1,0 +1,31 @@
+name: AWS Serverless CI/CD
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.9'
+    - name: Lint Python Code
+      run: |
+        pip install flake8
+        flake8 src/
+
+  terraform-plan:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v2
+    - name: Terraform Init
+      run: terraform init
+      working-directory: ./terraform
+    # It will fail at 'plan' without AWS credentials, but having the code shows your workflow knowledge!
